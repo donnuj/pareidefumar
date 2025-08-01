@@ -6,14 +6,13 @@
 // 4. Set up security rules for the database
 
 const firebaseConfig = {
-    // Replace with your Firebase project configuration
-    apiKey: "your-api-key-here",
-    authDomain: "your-project-id.firebaseapp.com",
-    databaseURL: "https://your-project-id-default-rtdb.firebaseio.com/",
-    projectId: "your-project-id",
-    storageBucket: "your-project-id.appspot.com",
-    messagingSenderId: "123456789",
-    appId: "1:123456789:web:abcdef123456789"
+    apiKey: "AIzaSyCX82FRUAlNujgWYYGX7pqdp8zD9LTkdFQ",
+    authDomain: "pareidefumar-468a7.firebaseapp.com",
+    databaseURL: "https://pareidefumar-468a7-default-rtdb.firebaseio.com/",
+    projectId: "pareidefumar-468a7",
+    storageBucket: "pareidefumar-468a7.firebasestorage.app",
+    messagingSenderId: "958508735250",
+    appId: "1:958508735250:web:56c87831e964eea53a71cb"
 };
 
 // Initialize Firebase
