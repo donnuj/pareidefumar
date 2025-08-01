@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parei de fumar - App de Apoio</title>
+    <meta name="description" content="Aplicativo de apoio para pessoas que decidiram parar de fumar. Acompanhe seus marcos e receba mensagens motivacionais.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="src/assets/icons/favicon.ico">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="src/css/style.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+    
+    <!-- iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Parei de fumar">
+    <link rel="apple-touch-icon" href="src/assets/icons/icon-192x192.png">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">🚭 Parei de fumar</h1>
+            <nav class="nav">
+                <button id="shareBtn" class="btn btn-secondary">Compartilhar</button>
+                <button id="settingsBtn" class="btn btn-icon">⚙️</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Welcome Section -->
+            <section id="welcomeSection" class="welcome-section">
+                <div class="welcome-card">
+                    <h2>Bem-vindo ao seu novo começo!</h2>
+                    <p>Parabéns por tomar a decisão de parar de fumar. Este aplicativo irá acompanhá-lo em sua jornada, mostrando os benefícios que você está conquistando a cada momento.</p>
+                    
+                    <div class="start-form">
+                        <label for="quitDate">Quando você parou de fumar?</label>
+                        <input type="datetime-local" id="quitDate" required>
+                        <button id="startJourneyBtn" class="btn btn-primary">Iniciar Jornada</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboardSection" class="dashboard-section hidden">
+                <!-- Progress Card -->
+                <div class="progress-card">
+                    <div class="progress-header">
+                        <h2>Seu Progresso</h2>
+                        <div class="time-display">
+                            <div class="time-unit">
+                                <span id="dayCount" class="time-number">0</span>
+                                <span class="time-label">dias</span>
+                            </div>
+                            <div class="time-unit">
+                                <span id="hourCount" class="time-number">0</span>
+                                <span class="time-label">horas</span>
+                            </div>
+                            <div class="time-unit">
+                                <span id="minuteCount" class="time-number">0</span>
+                                <span class="time-label">minutos</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    
+                    <div class="next-milestone">
+                        <p>Próximo marco: <span id="nextMilestone">24 horas</span></p>
+                    </div>
+                </div>
+
+                <!-- Current Benefits -->
+                <div class="benefits-card">
+                    <h3>Benefícios Conquistados</h3>
+                    <div id="currentBenefits" class="benefits-list">
+                        <!-- Benefits will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="timeline-card">
+                    <h3>Linha do Tempo dos Benefícios</h3>
+                    <div id="timeline" class="timeline">
+                        <!-- Timeline items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Motivational Message -->
+                <div class="message-card">
+                    <h3>Mensagem do Dia</h3>
+                    <div id="dailyMessage" class="daily-message">
+                        <p>Carregando mensagem motivacional...</p>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="stats-card">
+                    <h3>Suas Conquistas</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number" id="moneySaved">R$ 0</span>
+                            <span class="stat-label">Economizados</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="cigarettesNotSmoked">0</span>
+                            <span class="stat-label">Cigarros não fumados</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="lifeRegained">0</span>
+                            <span class="stat-label">Minutos de vida recuperados</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configurações</h3>
+                <button id="closeSettingsBtn" class="btn btn-icon">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <label for="cigarettePrice">Preço por maço (R$):</label>
+                    <input type="number" id="cigarettePrice" value="10" min="1" step="0.01">
+                </div>
+                <div class="setting-item">
+                    <label for="cigarettesPerDay">Cigarros por dia:</label>
+                    <input type="number" id="cigarettesPerDay" value="20" min="1">
+                </div>
+                <div class="setting-item">
+                    <label>
+                        <input type="checkbox" id="notificationsEnabled" checked>
+                        Receber notificações
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <button id="resetDataBtn" class="btn btn-danger">Redefinir Dados</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Compartilhar Progresso</h3>
+                <button id="closeShareBtn" class="btn btn-icon">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="share-preview">
+                    <p id="shareText">Estou há X dias sem fumar! 🚭✨</p>
+                </div>
+                <div class="share-buttons">
+                    <button id="shareWhatsApp" class="btn btn-share whatsapp">WhatsApp</button>
+                    <button id="shareFacebook" class="btn btn-share facebook">Facebook</button>
+                    <button id="shareTwitter" class="btn btn-share twitter">Twitter</button>
+                    <button id="shareInstagram" class="btn btn-share instagram">Instagram</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p>Carregando...</p>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="src/js/firebase-config.js"></script>
+    <script src="src/js/timeline.js"></script>
+    <script src="src/js/notifications.js"></script>
+    <script src="src/js/app.js"></script>
+</body>
+</html>
+
