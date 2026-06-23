@@ -8,7 +8,8 @@ class QuitSmokingApp {
             notificationsEnabled: true
         };
         this.updateInterval = null;
-        
+        this.lastAchievedCount = -1;
+
         this.init();
     }
 
@@ -18,9 +19,9 @@ class QuitSmokingApp {
         this.loadQuitDate();
         this.bindEvents();
         this.updateDisplay();
+        this.lastAchievedCount = this.timeline.achievedMilestones.length;
         this.startUpdateTimer();
-        
-        // Show appropriate section
+
         if (this.timeline.quitDate) {
             this.showDashboard();
         } else {
@@ -148,6 +149,7 @@ class QuitSmokingApp {
         if (!this.timeline.quitDate) return;
 
         this.timeline.updateCurrentTime();
+        this.checkNewMilestones();
         this.updateTimeDisplay();
         this.updateProgressBar();
         this.updateBenefits();
@@ -160,14 +162,16 @@ class QuitSmokingApp {
     // Update time display
     updateTimeDisplay() {
         const timeDisplay = this.timeline.formatTimeDisplay();
-        
+
         const dayCount = document.getElementById('dayCount');
         const hourCount = document.getElementById('hourCount');
         const minuteCount = document.getElementById('minuteCount');
-        
+        const secondCount = document.getElementById('secondCount');
+
         if (dayCount) dayCount.textContent = timeDisplay.days;
         if (hourCount) hourCount.textContent = timeDisplay.hours;
-        if (minuteCount) minuteCount.textContent = timeDisplay.minutes;
+        if (minuteCount) minuteCount.textContent = String(timeDisplay.minutes).padStart(2, '0');
+        if (secondCount) secondCount.textContent = String(timeDisplay.seconds).padStart(2, '0');
     }
 
     // Update progress bar
@@ -402,23 +406,26 @@ class QuitSmokingApp {
         if (confirm('Tem certeza que deseja redefinir todos os dados? Esta ação não pode ser desfeita.')) {
             localStorage.removeItem('quitSmokingApp_quitDate');
             localStorage.removeItem('quitSmokingApp_settings');
-            
+            if (window.firebaseService) {
+                window.firebaseService.deleteUserData();
+            }
+
             this.timeline.quitDate = null;
             this.timeline.currentTime = null;
-            
+            this.lastAchievedCount = -1;
+
             this.hideAllModals();
             this.showWelcome();
-            
-            this.showNotification('Dados redefinidos com sucesso!');
+
+            this.showToast('Dados redefinidos com sucesso!', 'info');
         }
     }
 
-    // Start update timer
+    // Start update timer (every second for real-time counter)
     startUpdateTimer() {
-        // Update every minute
         this.updateInterval = setInterval(() => {
             this.updateDisplay();
-        }, 60000);
+        }, 1000);
     }
 
     // Stop update timer
@@ -429,17 +436,54 @@ class QuitSmokingApp {
         }
     }
 
-    // Show notification
+    // Show in-app toast notification
+    showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => toast.classList.add('show'));
+        });
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    // Show notification (in-app toast + system notification)
     showNotification(message) {
-        // Simple notification - could be enhanced with a proper notification system
-        if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('Parei de fumar', {
-                body: message,
-                icon: 'src/assets/icons/icon-192x192.png'
+        this.showToast(message, 'success');
+        if (window.notificationManager) {
+            window.notificationManager.showNotification('Parei de Fumar', { body: message });
+        }
+    }
+
+    // Check if new milestones were achieved since last update
+    checkNewMilestones() {
+        if (this.lastAchievedCount < 0) return;
+        const current = this.timeline.achievedMilestones.length;
+        if (current > this.lastAchievedCount) {
+            this.timeline.achievedMilestones.slice(this.lastAchievedCount).forEach(m => {
+                this.celebrateMilestone(m);
             });
-        } else {
-            // Fallback to alert or custom notification
-            console.log('Notification:', message);
+        }
+        this.lastAchievedCount = current;
+    }
+
+    // Celebrate a newly achieved milestone
+    celebrateMilestone(milestone) {
+        this.showToast(`${milestone.icon} Marco alcançado: ${milestone.title}!`, 'celebration');
+        if (window.notificationManager) {
+            window.notificationManager.showAchievementNotification(milestone);
+        }
+        if (window.firebaseService) {
+            window.firebaseService.saveMilestoneAchievement(milestone, new Date());
         }
     }
 
@@ -454,9 +498,12 @@ class QuitSmokingApp {
         }
     }
 
-    // Save quit date to localStorage
+    // Save quit date to localStorage + Firebase
     saveQuitDate(date) {
         localStorage.setItem('quitSmokingApp_quitDate', date.toISOString());
+        if (window.firebaseService) {
+            window.firebaseService.saveQuitDate(date);
+        }
     }
 
     // Load quit date from localStorage
@@ -467,9 +514,12 @@ class QuitSmokingApp {
         }
     }
 
-    // Save settings to localStorage
+    // Save settings to localStorage + Firebase
     saveSettings() {
         localStorage.setItem('quitSmokingApp_settings', JSON.stringify(this.settings));
+        if (window.firebaseService) {
+            window.firebaseService.saveSettings(this.settings);
+        }
     }
 
     // Load settings from localStorage

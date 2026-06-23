@@ -168,7 +168,7 @@ class Timeline {
 
         const now = new Date();
         const diffMs = now - this.quitDate;
-        
+
         this.currentTime = {
             totalMinutes: Math.floor(diffMs / (1000 * 60)),
             totalHours: Math.floor(diffMs / (1000 * 60 * 60)),
@@ -176,10 +176,11 @@ class Timeline {
             totalWeeks: Math.floor(diffMs / (1000 * 60 * 60 * 24 * 7)),
             totalMonths: Math.floor(diffMs / (1000 * 60 * 60 * 24 * 30)),
             totalYears: Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365)),
-            
+
             days: Math.floor(diffMs / (1000 * 60 * 60 * 24)),
             hours: Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-            minutes: Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+            minutes: Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60)),
+            seconds: Math.floor((diffMs % (1000 * 60)) / 1000)
         };
 
         this.updateAchievedMilestones();
@@ -239,7 +240,7 @@ class Timeline {
         }));
     }
 
-    // Get motivational message based on current progress
+    // Get motivational message based on current progress (deterministic by day)
     getMotivationalMessage() {
         if (!this.currentTime) return "Você está pronto para começar sua jornada!";
 
@@ -251,39 +252,32 @@ class Timeline {
         else if (this.currentTime.totalHours > 0) timeUnit = 'hours';
 
         const messages = MOTIVATIONAL_MESSAGES[timeUnit];
-        return messages[Math.floor(Math.random() * messages.length)];
+        return messages[this.currentTime.totalDays % messages.length];
     }
 
-    // Calculate progress percentage to next milestone
+    // Convert milestone to total minutes for comparison
+    milestoneToMinutes(milestone) {
+        switch (milestone.unit) {
+            case 'minutes': return milestone.time;
+            case 'hours':   return milestone.time * 60;
+            case 'weeks':   return milestone.time * 7 * 24 * 60;
+            case 'months':  return milestone.time * 30 * 24 * 60;
+            case 'years':   return milestone.time * 365 * 24 * 60;
+            default:        return milestone.time * 24 * 60;
+        }
+    }
+
+    // Calculate progress percentage from previous milestone to next
     getProgressToNextMilestone() {
         if (!this.nextMilestone || !this.currentTime) return 100;
 
-        const milestone = this.nextMilestone;
-        let current = 0;
-        let target = milestone.time;
+        const nextIndex = TIMELINE_DATA.indexOf(this.nextMilestone);
+        const prevMins = nextIndex > 0 ? this.milestoneToMinutes(TIMELINE_DATA[nextIndex - 1]) : 0;
+        const nextMins = this.milestoneToMinutes(this.nextMilestone);
+        const currentMins = this.currentTime.totalMinutes;
 
-        switch (milestone.unit) {
-            case 'minutes':
-                current = this.currentTime.totalMinutes;
-                break;
-            case 'hours':
-                current = this.currentTime.totalHours;
-                break;
-            case 'days':
-                current = this.currentTime.totalDays;
-                break;
-            case 'weeks':
-                current = this.currentTime.totalWeeks;
-                break;
-            case 'months':
-                current = this.currentTime.totalMonths;
-                break;
-            case 'years':
-                current = this.currentTime.totalYears;
-                break;
-        }
-
-        return Math.min((current / target) * 100, 100);
+        if (nextMins <= prevMins) return 100;
+        return Math.min(Math.max(((currentMins - prevMins) / (nextMins - prevMins)) * 100, 0), 100);
     }
 
     // Calculate statistics
@@ -298,23 +292,37 @@ class Timeline {
         const cigarettesNotSmoked = Math.floor(totalDays * cigarettesPerDay);
         const packsNotBought = cigarettesNotSmoked / cigarettesPerPack;
         const moneySaved = packsNotBought * pricePerPack;
-        const lifeRegained = cigarettesNotSmoked * minutesPerCigarette;
+        const lifeRegainedMins = Math.round(cigarettesNotSmoked * minutesPerCigarette);
+
+        let lifeRegained;
+        if (lifeRegainedMins >= 1440) {
+            const d = Math.floor(lifeRegainedMins / 1440);
+            const h = Math.floor((lifeRegainedMins % 1440) / 60);
+            lifeRegained = h > 0 ? `${d}d ${h}h` : `${d}d`;
+        } else if (lifeRegainedMins >= 60) {
+            const h = Math.floor(lifeRegainedMins / 60);
+            const m = lifeRegainedMins % 60;
+            lifeRegained = m > 0 ? `${h}h ${m}min` : `${h}h`;
+        } else {
+            lifeRegained = `${lifeRegainedMins}min`;
+        }
 
         return {
             moneySaved: Math.round(moneySaved * 100) / 100,
             cigarettesNotSmoked,
-            lifeRegained: Math.round(lifeRegained)
+            lifeRegained
         };
     }
 
     // Format time for display
     formatTimeDisplay() {
-        if (!this.currentTime) return { days: 0, hours: 0, minutes: 0 };
+        if (!this.currentTime) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
 
         return {
             days: this.currentTime.days,
             hours: this.currentTime.hours,
-            minutes: this.currentTime.minutes
+            minutes: this.currentTime.minutes,
+            seconds: this.currentTime.seconds
         };
     }
 

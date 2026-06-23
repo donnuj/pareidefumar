@@ -73,8 +73,12 @@
                                 <span class="time-label">horas</span>
                             </div>
                             <div class="time-unit">
-                                <span id="minuteCount" class="time-number">0</span>
-                                <span class="time-label">minutos</span>
+                                <span id="minuteCount" class="time-number">00</span>
+                                <span class="time-label">min</span>
+                            </div>
+                            <div class="time-unit">
+                                <span id="secondCount" class="time-number">00</span>
+                                <span class="time-label">seg</span>
                             </div>
                         </div>
                     </div>
@@ -126,7 +130,7 @@
                         </div>
                         <div class="stat-item">
                             <span class="stat-number" id="lifeRegained">0</span>
-                            <span class="stat-label">Minutos de vida recuperados</span>
+                            <span class="stat-label">Vida recuperada</span>
                         </div>
                     </div>
                 </div>
@@ -189,6 +193,9 @@
         <div class="loading-spinner"></div>
         <p>Carregando...</p>
     </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer" class="toast-container"></div>
 
     <!-- JavaScript -->
     <script src="src/js/firebase-config.js"></script>
