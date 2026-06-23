@@ -110,11 +110,14 @@ class QuitSmokingApp {
         this.timeline.setQuitDate(quitDate);
         this.saveQuitDate(quitDate);
 
-        // Show dashboard
+        // Schedule milestone notifications
+        if (window.notificationManager?.scheduleMilestoneNotifications) {
+            window.notificationManager.scheduleMilestoneNotifications(quitDate);
+        }
+
         this.showDashboard();
         this.updateDisplay();
-
-        // Show success message
+        this.lastAchievedCount = this.timeline.achievedMilestones.length;
         this.showNotification('Jornada iniciada! Parabéns por tomar essa decisão! 🎉');
     }
 

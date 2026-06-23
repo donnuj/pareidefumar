@@ -1,0 +1,32 @@
+{
+  "name": "pareidefumar",
+  "version": "1.0.0",
+  "description": "Um aplicativo web moderno e motivacional desenvolvido para apoiar pessoas que decidiram parar de fumar, oferecendo marcos temporais cientificamente reconhecidos, mensagens motivacionais personalizadas e acompanhamento de progresso em tempo real.",
+  "main": "index.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "sync": "npm run build && npx cap sync android",
+    "open:android": "npx cap open android",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/donnuj/pareidefumar.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/donnuj/pareidefumar/issues"
+  },
+  "homepage": "https://github.com/donnuj/pareidefumar#readme",
+  "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "@capacitor/local-notifications": "^8.2.0",
+    "@capacitor/splash-screen": "^8.0.1",
+    "@capacitor/status-bar": "^8.0.2"
+  }
+}

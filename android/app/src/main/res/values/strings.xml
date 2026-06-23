@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Parei de Fumar</string>
+    <string name="title_activity_main">Parei de Fumar</string>
+    <string name="package_name">com.impulse.pareidefumar</string>
+    <string name="custom_url_scheme">com.impulse.pareidefumar</string>
+</resources>

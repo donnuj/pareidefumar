@@ -307,8 +307,62 @@ class NotificationManager {
     }
 }
 
+// Capacitor Local Notifications wrapper — used when running as native app
+class CapacitorNotifications {
+    async requestPermission() {
+        const { LocalNotifications } = window.Capacitor?.Plugins || {};
+        if (!LocalNotifications) return false;
+        const result = await LocalNotifications.requestPermissions();
+        return result.display === 'granted';
+    }
+
+    async showNotification(title, options = {}) {
+        const { LocalNotifications } = window.Capacitor?.Plugins || {};
+        if (!LocalNotifications) return;
+        await LocalNotifications.schedule({
+            notifications: [{
+                id: Date.now(),
+                title,
+                body: options.body || '',
+                smallIcon: 'ic_stat_icon_config_sample',
+                channelId: 'quit-smoking'
+            }]
+        });
+    }
+
+    async scheduleMilestoneNotifications(quitDate) {
+        const { LocalNotifications } = window.Capacitor?.Plugins || {};
+        if (!LocalNotifications) return;
+
+        const milestones = [
+            { time: 20,  unit: 'minutes', title: '20 minutos!',     body: 'Pressão sanguínea normalizada 💚' },
+            { time: 8,   unit: 'hours',   title: '8 horas!',         body: 'Oxigênio no sangue normalizado 🫁' },
+            { time: 24,  unit: 'hours',   title: '1 dia completo!',  body: 'Risco cardíaco já diminuindo ❤️' },
+            { time: 48,  unit: 'hours',   title: '2 dias!',          body: 'Paladar e olfato melhorando 👃' },
+            { time: 72,  unit: 'hours',   title: '3 dias!',          body: 'Respiração mais fácil ⚡' },
+            { time: 168, unit: 'hours',   title: '1 semana!',        body: 'Circulação melhorando 🌟' },
+        ];
+
+        const notifications = milestones
+            .map((m, i) => {
+                const at = new Date(quitDate);
+                if (m.unit === 'minutes') at.setMinutes(at.getMinutes() + m.time);
+                else at.setHours(at.getHours() + m.time);
+                if (at <= new Date()) return null;
+                return { id: 1000 + i, title: `🎉 ${m.title}`, body: m.body, schedule: { at }, channelId: 'quit-smoking' };
+            })
+            .filter(Boolean);
+
+        if (notifications.length) {
+            await LocalNotifications.schedule({ notifications });
+        }
+    }
+}
+
 // Create global notification manager instance
-window.notificationManager = new NotificationManager();
+window.notificationManager = window.Capacitor
+    ? new CapacitorNotifications()
+    : new NotificationManager();
 
 // Listen for notification clicks
 if ('serviceWorker' in navigator) {
